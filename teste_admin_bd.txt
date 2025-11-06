@@ -1,0 +1,276 @@
+
+postgres=# alter user ut14 nocreatedb;
+ALTER ROLE
+postgres=# \du
+                                            Liste des r¶les
+     Nom du r¶le      |                                    Attributs
+----------------------+---------------------------------------------------------------------------------
+ postgres             | Superutilisateur, CrÚer un r¶le, CrÚer une base, RÚplication, Contournement RLS
+ serigne_abdou_ndiaye | Ne peut pas se connecter
+ ut14                 | Ne peut pas se connecter
+
+
+postgres=# alter user serigne_abdou_ndiaye createdb;
+ALTER ROLE
+postgres=# \du
+                                            Liste des r¶les
+     Nom du r¶le      |                                    Attributs
+----------------------+---------------------------------------------------------------------------------
+ postgres             | Superutilisateur, CrÚer un r¶le, CrÚer une base, RÚplication, Contournement RLS
+ serigne_abdou_ndiaye | CrÚer une base, Ne peut pas se connecter
+ ut14                 | Ne peut pas se connecter
+
+
+postgres=# alter role serigne_abdou_ndiaye login;
+ALTER ROLE
+postgres=# \du
+                                            Liste des r¶les
+     Nom du r¶le      |                                    Attributs
+----------------------+---------------------------------------------------------------------------------
+ postgres             | Superutilisateur, CrÚer un r¶le, CrÚer une base, RÚplication, Contournement RLS
+ serigne_abdou_ndiaye | CrÚer une base
+ ut14                 | Ne peut pas se connecter
+
+
+
+
+
+
+
+
+
+///////////////////////////////////////////////////////////////
+ver [localhost]:
+Database [postgres]:
+Port [5432]:
+Username [postgres]:
+Mot de passe pour l'utilisateur postgres :
+psql (17.5)
+Attention : l'encodage console (850) diffère de l'encodage Windows (1252).
+            Les caractères 8 bits peuvent ne pas fonctionner correctement.
+            Voir la section « Notes aux utilisateurs de Windows » de la page
+            référence de psql pour les détails.
+Saisissez « help » pour l'aide.
+
+postgres=# \du
+                                            Liste des r¶les
+     Nom du r¶le      |                                    Attributs
+----------------------+---------------------------------------------------------------------------------
+ groupe2              | Ne peut pas se connecter
+ postgres             | Superutilisateur, CrÚer un r¶le, CrÚer une base, RÚplication, Contournement RLS
+ serigne_abdou_ndiaye | CrÚer une base
+ toto                 |
+ ut14                 | Ne peut pas se connecter
+
+
+postgres=# create database mabd;
+ERREUR:  la base de données « mabd » existe déjà
+postgres=# \c mabd
+Vous êtes maintenant connecté à la base de données « mabd » en tant qu'utilisateur « postgres ».
+mabd=# create table tab1 ( id integer primary key,
+mabd(# nom varchar(10));
+CREATE TABLE
+mabd=# \du
+                                            Liste des r¶les
+     Nom du r¶le      |                                    Attributs
+----------------------+---------------------------------------------------------------------------------
+ groupe2              | Ne peut pas se connecter
+ postgres             | Superutilisateur, CrÚer un r¶le, CrÚer une base, RÚplication, Contournement RLS
+ serigne_abdou_ndiaye | CrÚer une base
+ toto                 |
+ ut14                 | Ne peut pas se connecter
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Server [localhost]:
+Database [postgres]:
+Port [5432]:
+Username [postgres]: toto
+Mot de passe pour l'utilisateur toto :
+psql (17.5)
+Attention : l'encodage console (850) diffère de l'encodage Windows (1252).
+            Les caractères 8 bits peuvent ne pas fonctionner correctement.
+            Voir la section « Notes aux utilisateurs de Windows » de la page
+            référence de psql pour les détails.
+Saisissez « help » pour l'aide.
+
+postgres=> \c mabd
+Vous êtes maintenant connecté à la base de données « mabd » en tant qu'utilisateur « toto ».
+mabd=> insert into tab1 values (1,'cheikh');
+INSERT 0 1
+mabd=> insert into tab1 values (2,'oumou'),(3,'moustapha'),(4,'mjm');
+INSERT 0 3
+mabd=> \z
+                                        Droits d'accÞs
+ SchÚma | Nom  | Type  |       Droits d'accÞs       | Droits d'accÞs Ó la colonne | Politiques
+--------+------+-------+----------------------------+-----------------------------+------------
+ public | tab1 | table | postgres=arwdDxtm/postgres+|                             |
+        |      |       | toto=ar/postgres           |                             |
+(1 ligne)
+
+
+mabd=> select * form tab1;
+ERREUR:  erreur de syntaxe sur ou près de « form »
+LIGNE 1 : select * form tab1;
+                   ^
+mabd=> select * from tab1;
+ id |    nom
+----+-----------
+  1 | cheikh
+  2 | oumou
+  3 | moustapha
+  4 | mjm
+(4 lignes)
+
+
+mabd=> select rolname from pg_roles;
+           rolname
+-----------------------------
+ pg_database_owner
+ pg_read_all_data
+ pg_write_all_data
+ pg_monitor
+ pg_read_all_settings
+ pg_read_all_stats
+ pg_stat_scan_tables
+ pg_read_server_files
+ pg_write_server_files
+ pg_execute_server_program
+ pg_signal_backend
+ pg_checkpoint
+ pg_maintain
+ pg_use_reserved_connections
+ pg_create_subscription
+ postgres
+ ut14
+ serigne_abdou_ndiaye
+ groupe2
+ toto
+(20 lignes)
+
+
+mabd=> \du
+                                            Liste des r¶les
+     Nom du r¶le      |                                    Attributs
+----------------------+---------------------------------------------------------------------------------
+ groupe2              | Ne peut pas se connecter
+ postgres             | Superutilisateur, CrÚer un r¶le, CrÚer une base, RÚplication, Contournement RLS
+ serigne_abdou_ndiaye | CrÚer une base
+ toto                 |
+ ut14                 | Ne peut pas se connecter
+
+
+mabd=>
+
+
+mabd=# select * from tab1;
+ id |    nom
+----+-----------
+  1 | cheikh
+  2 | oumou
+  3 | moustapha
+  4 | mjm
+(4 lignes)
+
+
+mabd=# CREATE VIEW camaradeEtu AS SELECT * FROM tab1;
+CREATE VIEW
+mabd=# SELECT  *  FROM camaradeEtu
+mabd-# ;
+ id |    nom
+----+-----------
+  1 | cheikh
+  2 | oumou
+  3 | moustapha
+  4 | mjm
+(4 lignes)
+
+
+mabd=# ALTER VIEW camaradeEtud AS SELECT nom FROM tab1;
+ERREUR:  erreur de syntaxe sur ou près de « AS »
+LIGNE 1 : ALTER VIEW camaradeEtud AS SELECT nom FROM tab1;
+                                  ^
+mabd=# DROP VIEW camaradeEtu;
+DROP VIEW
+mabd=# select * from camaradeEtu;
+
+
+
+
+
+
+
+
+
+mabd=# CREATE VIEW camaradeEtu AS SELECT * FROM tab1;
+CREATE VIEW
+mabd=# SELECT  *  FROM camaradeEtu
+mabd-# ;
+ id |    nom
+----+-----------
+  1 | cheikh
+  2 | oumou
+  3 | moustapha
+  4 | mjm
+(4 lignes)
+
+
+mabd=# ALTER VIEW camaradeEtud AS SELECT nom FROM tab1;
+ERREUR:  erreur de syntaxe sur ou près de « AS »
+LIGNE 1 : ALTER VIEW camaradeEtud AS SELECT nom FROM tab1;
+                                  ^
+mabd=# DROP VIEW camaradeEtu;
+DROP VIEW
+mabd=# select * from camaradeEtu;
+ERREUR:  la relation « camaradeetu » n'existe pas
+LIGNE 1 : select * from camaradeEtu;
+                        ^
+mabd=# create view camaradeEtu as select nom from tab1;
+CREATE VIEW
+mabd=# select * from camaradeEtu;
+    nom
+-----------
+ cheikh
+ oumou
+ moustapha
+ mjm
+(4 lignes)
+
+
+mabd=#
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
